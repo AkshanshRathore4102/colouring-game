@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Kids Paint 🎨</title>
+    <style>
+        /* CSS - The Look */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #FFDEE9;
+            background-image: linear-gradient(0deg, #FFDEE9 0%, #B5FFFC 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .app-container {
+            background: white;
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 { color: #FF4081; text-shadow: 2px 2px #fff; margin-top: 0; }
+
+        .toolbar {
+            background: #f1f1f1;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        canvas {
+            background: white;
+            border: 8px solid #FFC107;
+            border-radius: 15px;
+            cursor: url('https://img.icons8.com/color/32/000000/paint-brush.png'), auto;
+            touch-action: none; /* Prevents scrolling while drawing on mobile */
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:active { transform: scale(0.9); }
+
+        #clearBtn { background: #f44336; color: white; }
+        #eraserBtn { background: #2196F3; color: white; }
+        #saveBtn { background: #4CAF50; color: white; }
+
+        .size-label { font-weight: bold; color: #555; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>🌈 Magic Kids Paint 🎨</h1>
+        
+        <div class="toolbar">
+            <input type="color" id="colorPicker" value="#FF4081" title="Pick a color">
+            
+            <button id="eraserBtn">🧽 Eraser</button>
+            <button id="clearBtn">🗑️ Clear All</button>
+            <button id="saveBtn">💾 Save Art</button>
+
+            <span class="size-label">Brush Size:</span>
+            <input type="range" id="brushSize" min="2" max="50" value="10">
+        </div>
+
+        <canvas id="paintCanvas"></canvas>
+    </div>
+
+    <script>
+        // JavaScript - The Brains
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        const colorPicker = document.getElementById('colorPicker');
+        const brushSize = document.getElementById('brushSize');
+        const clearBtn = document.getElementById('clearBtn');
+        const eraserBtn = document.getElementById('eraserBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Dynamically size canvas to fit screen
+        canvas.width = Math.min(window.innerWidth - 100, 800);
+        canvas.height = 450;
+
+        let painting = false;
+        let color = "#FF4081";
+        let size = 10;
+        let isEraser = false;
+
+        function startPosition(e) {
+            painting = true;
+            draw(e);
+        }
+
+        function finishedPosition() {
+            painting = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!painting) return;
+
+            // Handle both Mouse and Touch events
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.lineWidth = size;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = isEraser ? "#ffffff" : color;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        // Event Listeners for Mouse
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', finishedPosition);
+        canvas.addEventListener('mousemove', draw);
+
+        // Event Listeners for Touch (iPads/Phones)
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPosition(e); }, {passive: false});
+        canvas.addEventListener('touchend', finishedPosition);
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive: false});
+
+        // Toolbar Logic
+        colorPicker.addEventListener('input', (e) => {
+            color = e.target.value;
+            isEraser = false;
+        });
+
+        brushSize.addEventListener('input', (e) => {
+            size = e.target.value;
+        });
+
+        eraserBtn.addEventListener('click', () => {
+            isEraser = !isEraser;
+            eraserBtn.textContent = isEraser ? "🖍️ Use Brush" : "🧽 Eraser";
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if(confirm("Start a new drawing?")) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        saveBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'my-masterpiece.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    </script>
+</body>
+</html>
